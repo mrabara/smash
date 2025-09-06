@@ -1,19 +1,85 @@
+/**
+ * @fileoverview This file contains the core game logic for the brick breaker game.
+ * It handles the canvas, game elements, physics, and game state.
+ */
+
+/**
+ * The HTML5 canvas element for the game.
+ * @type {HTMLCanvasElement}
+ */
 const canvas = document.querySelector('#canvas');
+
+/**
+ * The 2D rendering context for the canvas.
+ * @type {CanvasRenderingContext2D}
+ */
 const ctx = canvas.getContext('2d');
 
+/**
+ * The player's score.
+ * @type {number}
+ */
 let score = 0;
+
+/**
+ * The number of remaining balls.
+ * @type {number}
+ */
 let remainingBall = 3;
+
+/**
+ * The number of rows of bricks.
+ * @type {number}
+ */
 const brickRowCount = 5;
+
+/**
+ * The number of columns of bricks.
+ * @type {number}
+ */
 const brickColumnCount = 12;
+
+/**
+ * The sound effect for hitting a brick.
+ * @type {HTMLAudioElement}
+ */
 const hitBrick = new Audio('./sound/break_brick.mp3');
+
+/**
+ * The sound effect for hitting the paddle.
+ * @type {HTMLAudioElement}
+ */
 const hitPaddle = new Audio('./sound/paddle_sound.mp3');
+
+/**
+ * The sound effect for hitting the bottom of the screen.
+ * @type {HTMLAudioElement}
+ */
 const hitBottom = new Audio('./sound/buzz-sound-effect.mp3');
+
+/**
+ * The sound effect for game over.
+ * @type {HTMLAudioElement}
+ */
 const gameOverSound = new Audio('./sound/game_over.mp3');
+
+/**
+ * The sound effect for winning the game.
+ * @type {HTMLAudioElement}
+ */
 const gameWinSound = new Audio('./sound/Stage Win.mp3');
+
+/**
+ * A flag to indicate if the game is in the "ready to play" state.
+ * @type {boolean}
+ */
 let onPlay = true;
 
 
-//Create paddle properties
+/**
+ * The properties of the paddle.
+ * @type {{x: number, y: number, w: number, h: number, speed: number, x_direction: number}}
+ */
 const paddle = {
     x: canvas.width / 2 - 12.5,
     y: canvas.height  - 8,
@@ -23,7 +89,10 @@ const paddle = {
     x_direction: 0
 }
 
-// Create ball properties
+/**
+ * The properties of the ball.
+ * @type {{x: number, y: number, size: number, speed: number, x_direction: number, y_direction: number}}
+ */
 const ball = {
     x: canvas.width / 2,
     y: canvas.height - 11,
@@ -34,7 +103,10 @@ const ball = {
 }
 
 
-//Create bricks properties
+/**
+ * The properties of the bricks.
+ * @type {{w: number, h: number, padding: number, offsetX: number, offsetY: number, visible: boolean}}
+ */
 const brickProps = {
     w: 20,
     h: 5,
@@ -45,7 +117,10 @@ const brickProps = {
 }
 
 
-//Create bricks
+/**
+ * An array of bricks.
+ * @type {Array<Array<{x: number, y: number, w: number, h: number, padding: number, offsetX: number, offsetY: number, visible: boolean}>>>}
+ */
 const bricks = [];
 
 for (let i = 0; i < brickColumnCount; i++){
@@ -57,7 +132,10 @@ for (let i = 0; i < brickColumnCount; i++){
     }
 }
 
-//Draw ball on canvas
+/**
+ * Draws the ball on the canvas.
+ * @returns {void}
+ */
 function drawBall(){
     ctx.beginPath();
     ctx.arc(ball.x, ball.y,ball.size, 0, Math.PI * 2);
@@ -68,7 +146,10 @@ function drawBall(){
     ctx.closePath();
 }
 
-//Draw paddle on canvas
+/**
+ * Draws the paddle on the canvas.
+ * @returns {void}
+ */
 function drawPaddle(){
     ctx.beginPath();
     ctx.rect(paddle.x, paddle.y, paddle.w, paddle.h);
@@ -78,7 +159,10 @@ function drawPaddle(){
     ctx.closePath();
 }
 
-
+/**
+ * Displays a "Ready!" message on the canvas.
+ * @returns {void}
+ */
 function drawReady(){
     ctx.font = '15px Arial';
     ctx.fillText(`Ready!`, (canvas.width / 2) - 30 , 100);    
@@ -87,33 +171,48 @@ function drawReady(){
     }, 3000) 
 }
 
-//Draw score on canvas
+/**
+ * Draws the score on the canvas.
+ * @returns {void}
+ */
 function drawScore(){
     ctx.font = '10px Arial';
     ctx.fillText(`Score: ${score}`, canvas.width - 50, 10);   
 }
 
 
-//Draw remaining ball on canvas
+/**
+ * Draws the remaining balls on the canvas.
+ * @returns {void}
+ */
 function drawRemainingBall(){
     ctx.font = '10px Arial';
     ctx.fillText(`Ball: ${remainingBall}`, canvas.width - 100, 10);   
 }
 
-//Draw You win on canvas
+/**
+ * Displays a "You Win!" message on the canvas.
+ * @returns {void}
+ */
 function drawYouWin(){
     ctx.font = '15px Arial';
     ctx.fillText(`You Win!`, (canvas.width / 2) - 30 , 100);     
 }
 
-//Draw game over on canvas
+/**
+ * Displays a "Game Over!" message on the canvas.
+ * @returns {void}
+ */
 function drawGameOver(){
     ctx.font = '15px Arial';
     ctx.fillText(`Game Over!`, (canvas.width / 2) - 40 , 100);   
 }
 
 
-//Draw bricks on canvas
+/**
+ * Draws the bricks on the canvas.
+ * @returns {void}
+ */
 function drawBricks(){
     bricks.forEach(column =>{
         column.forEach(brick =>{
@@ -127,7 +226,10 @@ function drawBricks(){
 }
 
 
-//Move the paddle
+/**
+ * Moves the paddle horizontally and handles wall detection.
+ * @returns {void}
+ */
 function movePaddle(){
     paddle.x += paddle.x_direction;
 
@@ -142,7 +244,10 @@ function movePaddle(){
 }
 
 
-//Move ball on canvas
+/**
+ * Moves the ball, handles collisions with walls, paddle, and bricks.
+ * @returns {void}
+ */
 function moveBall(){
     ball.x += ball.x_direction;
     ball.y += ball.y_direction;
@@ -191,7 +296,10 @@ function moveBall(){
 
 }
 
-//reset ball and paddle
+/**
+ * Resets the ball's position and decrements the remaining balls.
+ * @returns {void}
+ */
 function resetBall(){
     hitBottom.play();
     remainingBall--;
@@ -199,7 +307,10 @@ function resetBall(){
     ball.x = paddle.x + (paddle.w / 2);
 }
 
-//Game Status
+/**
+ * Checks the game status for win or lose conditions.
+ * @returns {void}
+ */
 function gameStatus(){
     if(score === 60){
         gameWinSound.play();
@@ -217,7 +328,10 @@ function gameStatus(){
 }
 
 
- //reset bricks 
+/**
+ * Resets the bricks, ball, and paddle to their initial state.
+ * @returns {void}
+ */
 function resetBricks(){
     bricks.forEach(column =>{
         column.forEach(brick =>{
@@ -232,7 +346,10 @@ function resetBricks(){
 }
 
 
-//Update canvas using request animation frame
+/**
+ * The main game loop, which updates the canvas, moves the game elements, and checks the game status.
+ * @returns {void}
+ */
 function update(){
     //Draw all
     draw();
@@ -252,7 +369,11 @@ function update(){
 
 
 
-//keydown event
+/**
+ * Handles the keydown event for moving the paddle.
+ * @param {KeyboardEvent} e - The keyboard event.
+ * @returns {void}
+ */
 function keyDown(e){
     if(e.key === 'Right' || e.key === 'ArrowRight'){
         paddle.x_direction = paddle.speed;
@@ -262,7 +383,11 @@ function keyDown(e){
 }
 
 
-//keyup event
+/**
+ * Handles the keyup event to stop the paddle's movement.
+ * @param {KeyboardEvent} e - The keyboard event.
+ * @returns {void}
+ */
 function keyUp(e){
     if(
         e.key === 'Right' || 
@@ -275,11 +400,26 @@ function keyUp(e){
 }
 
 //keyboard events handlers
+/**
+ * Handles keydown events for paddle movement.
+ * @listens keydown
+ */
 document.addEventListener('keydown', keyDown);
+/**
+ * Handles keyup events for paddle movement.
+ * @listens keyup
+ */
 document.addEventListener('keyup', keyUp);
+/**
+ * Handles keydown events for starting the game.
+ * @listens keydown
+ */
 document.addEventListener('keydown', startGame);
 
-//Call all draw function here
+/**
+ * Draws all the game elements on the canvas.
+ * @returns {void}
+ */
 function draw(){
     //clear canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -296,6 +436,11 @@ function draw(){
 draw();
 
 
+/**
+ * Starts the game when the Enter key is pressed.
+ * @param {KeyboardEvent} e - The keyboard event.
+ * @returns {void}
+ */
 function startGame(e){
     if(e.key === 'Enter'){
         if(onPlay){
@@ -311,11 +456,4 @@ function startGame(e){
            });
         }
     }
-}   
-
-
-
-
-
-
-
+}
